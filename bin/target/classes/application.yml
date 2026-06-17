@@ -1,0 +1,115 @@
+spring:
+  application:
+    name: disaster-recovery-system
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:dr_backup_db}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:yourpassword}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: always
+    properties:
+      org.quartz.threadPool.threadCount: 5
+
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASS:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+server:
+  port: ${PORT:8080}
+
+# AWS S3
+aws:
+  region:
+    primary: ${AWS_REGION_PRIMARY:us-east-1}
+    secondary: ${AWS_REGION_SECONDARY:us-west-2}
+  access-key: ${AWS_ACCESS_KEY_ID:}
+  secret-key: ${AWS_SECRET_ACCESS_KEY:}
+  s3:
+    bucket:
+      primary: ${S3_PRIMARY_BUCKET:dr-backup-primary}
+      secondary: ${S3_SECONDARY_BUCKET:dr-backup-secondary}
+
+# Backup Settings
+backup:
+  local-path: ${BACKUP_LOCAL_PATH:/tmp/backups}
+  retention-days: ${BACKUP_RETENTION_DAYS:30}
+  encryption-key: ${BACKUP_ENCRYPTION_KEY:default-32-char-encryption-key!!}
+  compression-enabled: true
+  encryption-enabled: true
+  rpo-target-minutes: ${RPO_TARGET:60}
+  rto-target-minutes: ${RTO_TARGET:240}
+
+# Cron Schedules
+schedule:
+  full-backup: "0 0 2 * * ?"         # 2:00 AM daily
+  incremental-backup: "0 0 */6 * * ?" # Every 6 hours
+  differential-backup: "0 0 4 ? * SUN" # 4:00 AM Sunday
+  retention-cleanup: "0 0 3 * * ?"    # 3:00 AM daily
+
+# Alert email
+alert:
+  email: ${ALERT_EMAIL:admin@example.com}
+
+# Resilience4j Retry
+resilience4j:
+  retry:
+    instances:
+      s3Upload:
+        maxAttempts: 3
+        waitDuration: 2s
+        exponentialBackoffMultiplier: 2
+      dbDump:
+        maxAttempts: 3
+        waitDuration: 5s
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# SpringDoc
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.drbackup: INFO
+    org.hibernate.SQL: WARN
+  file:
+    name: logs/dr-system.log
+  logback:
+    rollingpolicy:
+      max-file-size: 20MB
+      max-history: 30

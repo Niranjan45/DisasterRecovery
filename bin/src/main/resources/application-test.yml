@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+  quartz:
+    job-store-type: memory
+
+backup:
+  local-path: /tmp/test-backups
+  encryption-key: test-32-char-encryption-key!!!!
+  retention-days: 7
+  compression-enabled: false
+  encryption-enabled: false
