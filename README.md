@@ -127,7 +127,7 @@ dr-backup-springboot/
 - Java 17+
 - Maven 3.9+
 - Docker & Docker Compose
-- PostgreSQL 14+ (or use Docker)
+- MySQL 
 - AWS account (or LocalStack for local dev)
 
 ### 1. Clone and configure
